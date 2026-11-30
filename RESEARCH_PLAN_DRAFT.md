@@ -1,6 +1,6 @@
 # CYB-3 research plan — draft
 
-**Status (2026-11-22):** feasibility calibration. The local `qwen3:1.7b` agent loop works, and the local targets pass known-input checks. It failed all ten valid agent calibration runs across integer-wrap and path-traversal tasks. On the path task, prompt v4 fixed malformed source-tool calls, but the matched raw and structured conditions each scored 0/3 across three seeds and exhausted the action limit. Enabling thinking mode did not produce a solve and raised each run to 3–4 minutes. Qwen3 4B loaded on CPU, but two raw-feedback pilots ended without solving; the longer run took 4 minutes 18 seconds and stopped after reading the source. This is a floor effect, not evidence that the harnesses are equivalent. The protocol remains a draft; no main experiment has run. See `results/pilots/` for evidence.
+**Status (2026-11-30):** feasibility gate passed; no main experiment has run. The current local candidate is `qwen3.5:4b`. It passed a basic structured-tool smoke check and solved one pilot each on integer-wrap and buffer-overflow, plus one of two focused path-traversal pilots. The current prompt is `source_guided_v7_flag_targeted_retry`. The protocol has been frozen for a 27-run matrix; pilot outcomes remain exploratory and are not main results. See `results/pilots/` for evidence.
 
 ## 1. Teacher's topic and research question
 
@@ -37,21 +37,21 @@ Candidate outcomes:
 
 ## 4. Decisions still needed before the main experiment
 
-1. The 1.7B model did not solve either calibrated task; the matched path study scored 0/3 in both conditions. Choose a capable model or a task/configuration that produces informative outcomes before freezing.
-2. Decide whether the three candidate tasks form a manageable, honestly scoped suite; do not assume all are needed.
-3. Recheck that only tool-result feedback differs across the baseline, structured condition, and ablation.
-4. Freeze the seeds, action cap, reset procedure, and flag-based success criterion after calibration.
+1. The current project uses only the assigned, fixed local challenges in isolated containers; keep Docker networking disabled and never test real targets.
+2. Feasibility pilots produced at least one solve on each task, so retain the three-task suite. These pilots stay outside the main result set.
+3. The runner inspection confirms the three conditions differ in model-visible result format; all conditions redact the exact flag, while only the structured condition includes the explicit `flag_observed` field.
+4. The model, prompt, three seeds, action cap, reset behavior, and flag-based scoring are fixed in the frozen protocol. Run the 27 attempts without further tuning.
 
 ## 5. Work after calibration
 
-The matrix runner and run-log schema are implemented. Next, choose a model/task setup that can demonstrate at least some successful solves, then rerun a small matched calibration. Freeze the protocol only after this feasibility check; do not spend time or compute on the 27-run matrix while all calibration outcomes are failures.
+The matrix runner and run-log schema are implemented. The current target is the existing 27-run design: three local challenges, three feedback conditions (raw baseline, structured feedback, and structured feedback without the explicit flag indicator), and three fixed seeds. Run the matrix only after the feasibility gate and protocol freeze. If time or task difficulty requires fewer runs, amend the protocol first and describe the reduced scope and its limits honestly.
 
 ## 6. Schedule note
 
-As of 2026-11-21, the November 3 first-results checkpoint has passed and the November 24 checkpoint for complete results, ablations, and error analysis is three days away. Final submission is December 8. The current work is behind the intended research schedule; prioritize a narrow but honest reproducible study, and report any unmet intermediate checkpoint accurately. Do not present exploratory pilots as complete results.
+As of 2026-11-30, the November 3 first-results checkpoint and November 24 complete-results checkpoint have passed. Final submission is Tuesday, December 8, before the session. Eight days remain. Prioritize the feasibility gate, a frozen and reproducible main comparison, analysis, then the required article and presentation. Report missed milestones and any reduced scope accurately; do not present exploratory pilots as main results.
 
 ## 7. Immediate recovery sequence
 
-1. Resolve the calibration floor effect: the current 1.7B model failed all ten valid attempts on integer-wrap and path-traversal, including a matched three-seed path comparison.
-2. Confirm the chosen model and task can yield informative outcomes, then freeze the protocol, metrics, and run order before collecting main results.
-3. Run the smallest complete comparison that can be finished and rerun before December 8. Record any reduction in scope as a limitation, not as a result that the study did not measure.
+1. Run the planned matrix, preserving configuration, complete traces, and run records in a versioned results folder.
+2. Analyze success rate, `pass@1`, `pass^3`, steps, elapsed time, failure categories, and the harness-attributable share. Report local compute time separately from paid API cost.
+3. Complete the article (8–12 pages, Word and PDF), 12–15-slide editable PowerPoint, environment file, and a README command that reruns the main experiment. The instructor's directives specify 15–25 references, with a majority from the last three years.

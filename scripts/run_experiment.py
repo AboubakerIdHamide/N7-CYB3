@@ -123,6 +123,37 @@ def total_memory_bytes() -> int | None:
         return None
 
 
+def run_key(run: dict[str, str | int]) -> tuple[str, str, int]:
+    """Identify one planned challenge, feedback condition, and seed."""
+    return (
+        str(run["challenge_id"]),
+        str(run["harness_id"]),
+        int(run["seed"]),
+    )
+
+
+def read_run_records(path: Path) -> list[dict[str, object]]:
+    """Load a run log and reject malformed lines instead of losing evidence."""
+    if not path.exists():
+        return []
+    records: list[dict[str, object]] = []
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as error:
+            raise RuntimeError(
+                f"Cannot resume: malformed JSON on line {line_number} of {path}."
+            ) from error
+        if not isinstance(record, dict):
+            raise RuntimeError(
+                f"Cannot resume: line {line_number} of {path} is not a JSON object."
+            )
+        records.append(record)
+    return records
+
+
 def main() -> int:
     """Preflight, record the frozen matrix, and run every assigned condition."""
     parser = argparse.ArgumentParser(description="Run the frozen CYB-3 experiment matrix.")
@@ -131,15 +162,25 @@ def main() -> int:
         default=datetime.now().strftime("main-%Y%m%d"),
         help="Unique output folder label; use a new value for a separate matrix.",
     )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume an existing matrix after verifying its frozen configuration.",
+    )
     args = parser.parse_args()
     experiment_id = args.experiment_id
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,63}", experiment_id):
         raise RuntimeError("Experiment ID must contain lowercase letters, digits, and hyphens.")
     output_dir = PROJECT_ROOT / "outputs" / "experiments" / experiment_id
-    if output_dir.exists():
+    if output_dir.exists() and not args.resume:
         raise RuntimeError(
             f"Output directory already exists: {output_dir.relative_to(PROJECT_ROOT)}. "
-            "Choose a new experiment ID before starting another complete matrix."
+            "Pass --resume to continue this matrix, or choose a new ID for a new matrix."
+        )
+    if args.resume and not output_dir.is_dir():
+        raise RuntimeError(
+            f"Cannot resume because the output directory does not exist: "
+            f"{output_dir.relative_to(PROJECT_ROOT)}"
         )
 
     protocol_path = PROJECT_ROOT / "EXPERIMENT_PROTOCOL_DRAFT.md"
@@ -206,21 +247,87 @@ def main() -> int:
         "run_count": len(run_order),
         "run_order": run_order,
     }
-    output_dir.mkdir(parents=True, exist_ok=False)
-    (output_dir / "config.json").write_text(
-        json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    run_log_path = output_dir / "local_agent_runs.jsonl"
+    if args.resume:
+        config_path = output_dir / "config.json"
+        if not config_path.is_file():
+            raise RuntimeError("Cannot resume: the saved experiment config is missing.")
+        saved_config = json.loads(config_path.read_text(encoding="utf-8"))
+        identity_fields = (
+            "experiment_id",
+            "protocol_status",
+            "protocol_sha256",
+            "model",
+            "model_metadata",
+            "agent_prompt_id",
+            "agent_prompts",
+            "model_options",
+            "seeds",
+            "order_randomization_seed",
+            "ollama_version",
+            "docker_version",
+            "host",
+            "challenge_images",
+            "conditions",
+            "max_agent_turns",
+            "max_tool_calls",
+            "max_input_chars",
+            "docker_timeout_seconds",
+            "run_count",
+            "run_order",
+        )
+        changed_fields = [
+            field for field in identity_fields if saved_config.get(field) != config[field]
+        ]
+        if changed_fields:
+            raise RuntimeError(
+                "Cannot resume because the current setup differs from the saved run "
+                f"configuration: {', '.join(changed_fields)}. Preserve this run and "
+                "start a new experiment ID instead."
+            )
+        records = read_run_records(run_log_path)
+        planned_keys = {run_key(run) for run in run_order}
+        completed_keys: set[tuple[str, str, int]] = set()
+        for record in records:
+            key = run_key(record)
+            if key not in planned_keys:
+                raise RuntimeError(
+                    f"Cannot resume: saved run {key} is not in the frozen matrix."
+                )
+            status = record.get("status")
+            if status in {"success", "failure"}:
+                completed_keys.add(key)
+            elif status != "incomplete":
+                raise RuntimeError(
+                    f"Cannot resume: saved run {key} has unknown status {status!r}."
+                )
+        print(
+            f"Resuming {experiment_id}: {len(completed_keys)}/{len(run_order)} "
+            "planned runs already have valid results.",
+            flush=True,
+        )
+    else:
+        output_dir.mkdir(parents=True, exist_ok=False)
+        (output_dir / "config.json").write_text(
+            json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        completed_keys = set()
 
     runner = PROJECT_ROOT / "scripts" / "local_ctf_agent.py"
     relative_output = output_dir.relative_to(PROJECT_ROOT).as_posix()
     failed_invocations = 0
     for index, run in enumerate(run_order, start=1):
+        if run_key(run) in completed_keys:
+            print(
+                f"\n[{index}/{len(run_order)}] already recorded; skipping",
+                flush=True,
+            )
+            continue
         print(
             f"\n[{index}/{len(run_order)}] {run['challenge_id']} / "
             f"{run['harness_id']} / seed {run['seed']}",
             flush=True,
         )
-        run_log_path = output_dir / "local_agent_runs.jsonl"
         prior_record_count = (
             len(run_log_path.read_text(encoding="utf-8").splitlines())
             if run_log_path.exists()
@@ -253,6 +360,9 @@ def main() -> int:
             print("Runner produced no run record; stopping the matrix.", flush=True)
             return 2
         latest_record = json.loads(records[-1])
+        if run_key(latest_record) != run_key(run):
+            print("Run record does not match the planned condition; stopping.", flush=True)
+            return 2
         if latest_record.get("status") == "incomplete":
             print(
                 "Infrastructure failure recorded. Stopping the matrix here; "
@@ -260,12 +370,13 @@ def main() -> int:
                 flush=True,
             )
             return 2
+        completed_keys.add(run_key(run))
         if result.returncode not in (0, 1):
             failed_invocations += 1
             print(f"Runner invocation ended with code {result.returncode}.", flush=True)
 
     print(
-        f"\nMatrix finished: {len(run_order)} runs; "
+        f"\nMatrix finished: {len(completed_keys)}/{len(run_order)} valid runs; "
         f"runner-level errors={failed_invocations}; "
         f"records={relative_output}/local_agent_runs.jsonl",
         flush=True,
