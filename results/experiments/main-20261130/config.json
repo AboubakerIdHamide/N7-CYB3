@@ -197,5 +197,18 @@
       "harness_id": "raw_output_v1",
       "seed": 2026
     }
-  ]
+  ],
+  "response_transport_history": [
+    {
+      "mode": "single_json_response",
+      "through_valid_runs": 9,
+      "note": "Initial matrix requests used stream=false."
+    },
+    {
+      "mode": "ndjson_stream",
+      "starting_after_valid_runs": 9,
+      "note": "Resumed requests stream Ollama NDJSON events after the server returned HTTP 500 at 60 seconds for buffered chat responses. The agent assembles the complete assistant message and tool calls before processing them; model settings and prompts are unchanged."
+    }
+  ],
+  "response_transport": "ndjson_stream"
 }

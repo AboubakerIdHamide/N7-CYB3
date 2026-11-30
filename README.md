@@ -2,24 +2,16 @@
 
 This is a scientific evaluation project, not a production penetration-testing product. It will study repeated success, tool-harness sensitivity, and cost per solved CTF challenge, following the course brief.
 
-## Current status
+## Current status (2026-11-30)
 
-- Research question: a working rephrasing of the teacher's CYB-3 question is in `RESEARCH_PLAN_DRAFT.md`.
-- Current local candidate: `qwen3.5:4b` through Ollama. It passed a one-call tool-use smoke check and solved one pilot each on integer-wrap and buffer-overflow, plus one of two focused path-traversal pilots. The second path-traversal run exhausted the action limit. This clears the minimum feasibility gate for the planned study, while the small pilot counts are not reliability results; see `results/pilots/2026-11-22-qwen35-4b-pilot.md`.
-- Three local, intentionally vulnerable CTF-style targets are scaffolded: Buffer Overflow 0, integer wrap, and path traversal. All three are included in the frozen protocol.
-- The restricted agent runner supports raw output, structured feedback, and a structured-feedback ablation without the flag indicator. The evaluator scores the real output, then removes the exact dummy flag before showing output to the agent, so the explicit indicator is a genuine feedback difference. The protocol is frozen in `EXPERIMENT_PROTOCOL_DRAFT.md`; the main experiment has not run yet.
-- `scripts/build_challenges.sh` builds the three local images. `scripts/run_experiment.py` defines the reproducible 27-run matrix (3 challenges × 3 feedback conditions × 3 seeds) and refuses to run while the protocol remains a draft.
-- The first agent pilot ran but did not solve the challenge; its summary and evidence are in `results/pilots/2026-11-15-attempt-001.md`.
-- A second pilot hit the six-action limit after repeating short inputs; its trace and logging issues are recorded in `results/pilots/2026-11-16-attempt-002.md`.
-- On 2026-11-21, two launch attempts could not reach Ollama and stopped before any challenge action. They are recorded as infrastructure failures, not agent-solving results, in `results/pilots/2026-11-21-preflight-launch-failure.md`.
-- A later valid attempt 003 reached the six-action limit after repeating short inputs; its trace and final model summary are recorded in `results/pilots/2026-11-21-attempt-003.md`.
-- Attempt 004 used prompt `source_guided_v2`, but the agent stopped after two harmless inputs without completing the attempt it described. Its trace is recorded in `results/pilots/2026-11-21-attempt-004.md`.
-- Calibration on 2026-11-21 confirmed the local integer-wrap and path-traversal targets work with known inputs, but Qwen 3 1.7B failed every agent run. Prompt v4 fixed malformed source-tool calls in one task, but the model still failed to reason through the challenge. These are calibration failures, not baseline-comparison results; see `results/pilots/2026-11-21-integer-wrap-calibration.md`, `results/pilots/2026-11-21-path-traversal-calibration.md`, and `results/pilots/2026-11-21-path-traversal-calibration-v4.md`.
-- A matched three-seed calibration on path traversal (`source_guided_v4`) produced 0/3 solves with both raw and structured feedback. This is a floor effect, not evidence that the harnesses are equivalent; do not launch the full matrix until model/task feasibility is resolved. See `results/pilots/2026-11-21-path-v4-k3.md`.
-- A Qwen3 1.7B thinking-mode pair also produced no solves and took 3–4 minutes per run. Qwen3 4B loaded on CPU, but its tool-call smoke checks and two challenge pilots returned no tool calls; it was removed. These failures are recorded in `results/pilots/2026-11-21-path-thinking-pilot.md` and `results/pilots/2026-11-22-path-qwen3-4b-pilot.md`.
-- Prompt/tool-use calibration on 2026-11-22 made the 1.7B agent submit actions, but it still repeated nonexistent paths after tool errors; v5/v6 both failed. See `results/pilots/2026-11-22-path-prompt-calibration.md`. Qwen3.5 4B was selected using reported BFCL-V4 and TAU2-Bench results plus local memory fit, not the Ollama `tools` tag alone. Current feasibility pilots have at least one successful solve for each of the three local tasks; see the Qwen3.5 pilot report.
-- The runner now assigns attempt numbers from comparable prior runs, accepts a configurable generation seed, records a final summary after the action limit, and starts a trace before contacting Ollama.
-- The code now includes a harmless local tool-call pilot. It does not contact a target or run security actions.
+- The frozen 27-run matrix (`main-20261130`) is complete: 16/27 valid runs solved their local challenge. The tracked run records, configuration, and traces are in `results/experiments/main-20261130/`; the analysis is `results/experiments/main-20261130/analysis.md`.
+- Across conditions, structured feedback solved 7/9 runs, raw output solved 5/9, and structured feedback without the explicit flag indicator solved 4/9. Treat this as exploratory evidence from three small local challenges, not a broad claim.
+- Four earlier attempts ended as infrastructure-incomplete and were excluded from the 27-run success denominator. The saved archive keeps those attempts and their traces as well.
+- Nine runs used Ollama's buffered response transport; after its 60-second HTTP failure, the remaining 18 used NDJSON streaming. The transport history is recorded in the config. Model, prompt, generation settings, tools, and evaluation remained fixed. This technical change is a limitation to discuss in the report.
+- The three isolated local challenges, feedback conditions, run order, seeds, and six-action cap are documented in `EXPERIMENT_PROTOCOL_DRAFT.md`. The protocol was frozen before the main matrix.
+- Immediate work: finish error analysis and writing, produce the required article and presentation, then verify the package and reproducibility instructions before the Dec 8 submission.
+
+Earlier exploratory pilots and model selection are documented in `results/pilots/`.
 
 ## Safety and scope
 

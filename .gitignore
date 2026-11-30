@@ -22,6 +22,7 @@ logs/
 *.jsonl
 *.log
 !results/pilots/*.jsonl
+!results/experiments/**/*.jsonl
 
 # Generated local challenge binary and flag
 challenges/buffer_overflow_0/vuln

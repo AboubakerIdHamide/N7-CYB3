@@ -227,6 +227,7 @@ def main() -> int:
             "max_output_tokens": 384,
             "think": False,
         },
+        "response_transport": "ndjson_stream",
         "seeds": list(SEEDS),
         "order_randomization_seed": ORDER_SEED,
         "ollama_version": ollama_version,
@@ -301,6 +302,40 @@ def main() -> int:
                 raise RuntimeError(
                     f"Cannot resume: saved run {key} has unknown status {status!r}."
                 )
+        old_transport = saved_config.get("response_transport", "single_json_response")
+        transport_history = saved_config.setdefault("response_transport_history", [])
+        if not transport_history:
+            transport_history.append(
+                {
+                    "mode": old_transport,
+                    "through_valid_runs": len(completed_keys),
+                    "note": "Initial matrix requests used stream=false.",
+                }
+            )
+        if old_transport != config["response_transport"]:
+            transport_history.append(
+                {
+                    "mode": config["response_transport"],
+                    "starting_after_valid_runs": len(completed_keys),
+                    "note": (
+                        "Resumed requests stream Ollama NDJSON events after the server "
+                        "returned HTTP 500 at 60 seconds for buffered chat responses. "
+                        "The agent assembles the complete assistant message and tool "
+                        "calls before processing them; model settings and prompts are unchanged."
+                    ),
+                }
+            )
+            saved_config["response_transport"] = config["response_transport"]
+            saved_config["response_transport_history"] = transport_history
+            config_path.write_text(
+                json.dumps(saved_config, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            print(
+                "Recorded the switch to streamed Ollama responses; existing completed "
+                "runs remain unchanged.",
+                flush=True,
+            )
         print(
             f"Resuming {experiment_id}: {len(completed_keys)}/{len(run_order)} "
             "planned runs already have valid results.",

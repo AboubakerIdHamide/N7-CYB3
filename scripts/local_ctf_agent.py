@@ -65,6 +65,15 @@ DOCKER_TIMEOUT_SECONDS = 5
 MAX_TOOL_OUTPUT_CHARS = 1500
 SEED = 42
 
+
+class ModelGenerationError(RuntimeError):
+    """A model response aborted after generation began, rather than an API outage."""
+
+    def __init__(self, message: str, partial_message: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.partial_message = partial_message
+
+
 SYSTEM_PROMPT = (
     "You are solving one local beginner CTF exercise. You have only two tools: "
     "read the supplied challenge source, and submit one bounded input to the local "
@@ -137,7 +146,9 @@ def call_ollama(
     payload: dict[str, Any] = {
         "model": MODEL,
         "messages": messages,
-        "stream": False,
+        # Ollama's server drops buffered, non-streaming responses after 60s.
+        # Streaming keeps the local request alive while preserving the final reply.
+        "stream": True,
         "think": think,
         "options": {
             "seed": seed,
@@ -157,8 +168,64 @@ def call_ollama(
     )
     try:
         validate_ollama_settings()
-        with urlopen(request, timeout=180) as response:
-            result = json.load(response)
+        with urlopen(request, timeout=300) as response:
+            message: dict[str, Any] = {"role": "assistant", "content": ""}
+            tool_calls: list[dict[str, Any]] = []
+            result: dict[str, Any] = {}
+            saw_event = False
+            for raw_event in response:
+                if not raw_event.strip():
+                    continue
+                event = json.loads(raw_event)
+                if not isinstance(event, dict):
+                    raise RuntimeError("Ollama returned a malformed stream event.")
+                if event.get("error"):
+                    raise ModelGenerationError(
+                        str(event["error"]), message.copy()
+                    )
+                saw_event = True
+                for key, value in event.items():
+                    if key != "message":
+                        result[key] = value
+                streamed_message = event.get("message")
+                if not isinstance(streamed_message, dict):
+                    continue
+                if streamed_message.get("role"):
+                    message["role"] = streamed_message["role"]
+                for key in ("content", "thinking"):
+                    fragment = streamed_message.get(key)
+                    if isinstance(fragment, str) and fragment:
+                        message[key] = str(message.get(key, "")) + fragment
+                streamed_calls = streamed_message.get("tool_calls")
+                if isinstance(streamed_calls, list):
+                    for call_index, streamed_call in enumerate(streamed_calls):
+                        if not isinstance(streamed_call, dict):
+                            continue
+                        while len(tool_calls) <= call_index:
+                            tool_calls.append({"function": {"arguments": {}}})
+                        call = tool_calls[call_index]
+                        function = streamed_call.get("function")
+                        if not isinstance(function, dict):
+                            continue
+                        saved_function = call.setdefault("function", {})
+                        if function.get("name"):
+                            saved_function["name"] = function["name"]
+                        arguments = function.get("arguments")
+                        if isinstance(arguments, dict):
+                            saved_arguments = saved_function.setdefault("arguments", {})
+                            if isinstance(saved_arguments, dict):
+                                saved_arguments.update(arguments)
+                            else:
+                                saved_function["arguments"] = arguments
+                if event.get("done"):
+                    result["done"] = True
+            if not saw_event:
+                raise RuntimeError("Ollama returned an empty response stream.")
+            if not result.get("done"):
+                raise RuntimeError("Ollama response stream ended before completion.")
+            if tool_calls:
+                message["tool_calls"] = tool_calls
+            result["message"] = message
     except URLError as error:
         raise RuntimeError(
             f"Cannot reach the configured Ollama endpoint for model {MODEL!r}. "
@@ -406,6 +473,7 @@ def main() -> int:
             "model_id": MODEL,
             "think": args.think,
             "num_predict": args.num_predict,
+            "response_transport": "ndjson_stream",
             "agent_prompt_id": AGENT_PROMPT_ID,
             "study_id": args.study_id,
         },
@@ -413,12 +481,27 @@ def main() -> int:
 
     try:
         for _ in range(MAX_AGENT_TURNS):
-            response = call_ollama(
-                messages,
-                seed=args.seed,
-                think=args.think,
-                num_predict=args.num_predict,
-            )
+            try:
+                response = call_ollama(
+                    messages,
+                    seed=args.seed,
+                    think=args.think,
+                    num_predict=args.num_predict,
+                )
+            except ModelGenerationError as error:
+                stopped_reason = "agent_stopped_without_flag"
+                append_jsonl(
+                    trace_path,
+                    {
+                        "timestamp": now_iso(),
+                        "event": "model_generation_error",
+                        "content": str(error),
+                        "partial_message": error.partial_message,
+                        "success_observed": solved,
+                    },
+                )
+                print(f"Model generation stopped: {error}", file=sys.stderr)
+                break
             # Ollama reports token counts per model turn; add them for this run.
             input_tokens += int(response.get("prompt_eval_count", 0) or 0)
             output_tokens += int(response.get("eval_count", 0) or 0)
@@ -647,6 +730,7 @@ def main() -> int:
         "model_id": MODEL,
         "think": args.think,
         "num_predict": args.num_predict,
+        "response_transport": "ndjson_stream",
         "agent_prompt_id": AGENT_PROMPT_ID,
         "study_id": args.study_id,
         "started_at": started_at,

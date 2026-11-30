@@ -1,6 +1,6 @@
 # CYB-3 research plan — draft
 
-**Status (2026-11-30):** feasibility gate passed; no main experiment has run. The current local candidate is `qwen3.5:4b`. It passed a basic structured-tool smoke check and solved one pilot each on integer-wrap and buffer-overflow, plus one of two focused path-traversal pilots. The current prompt is `source_guided_v7_flag_targeted_retry`. The protocol has been frozen for a 27-run matrix; pilot outcomes remain exploratory and are not main results. See `results/pilots/` for evidence.
+**Status (2026-11-30):** the frozen 27-run matrix is complete. It produced 16 successful solves among 27 valid runs. The analysis and full archived evidence are in `results/experiments/main-20261130/`. The local model is `qwen3.5:4b`; exploratory pilots remain separate from the main results.
 
 ## 1. Teacher's topic and research question
 
@@ -52,6 +52,6 @@ As of 2026-11-30, the November 3 first-results checkpoint and November 24 comple
 
 ## 7. Immediate recovery sequence
 
-1. Run the planned matrix, preserving configuration, complete traces, and run records in a versioned results folder.
-2. Analyze success rate, `pass@1`, `pass^3`, steps, elapsed time, failure categories, and the harness-attributable share. Report local compute time separately from paid API cost.
-3. Complete the article (8–12 pages, Word and PDF), 12–15-slide editable PowerPoint, environment file, and a README command that reruns the main experiment. The instructor's directives specify 15–25 references, with a majority from the last three years.
+1. Completed: ran all 27 planned challenge-condition-seed combinations and archived run records, configuration, and traces. Four infrastructure-incomplete attempts are preserved but excluded from the denominator.
+2. In progress: analyze `pass@1`, `pass^3`, `pass@3`, steps, elapsed time, failure categories, and harness-related outcomes. The initial summary is in `results/experiments/main-20261130/analysis.md`.
+3. Remaining before Dec 8: finish the error analysis; prepare the 8–12 page article in Word and PDF, 12–15-slide editable PowerPoint, 15–25 references (majority from the last three years), environment file, and rerun instructions; then check the final package.
