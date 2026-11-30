@@ -45,9 +45,9 @@ Local paid API cost was $0. Electricity and hardware cost were not measured. Ela
 | `success` | 16 |
 | `tool_call_limit` | 6 |
 
-The 4 infrastructure-incomplete attempts are outside the 27-run denominator. The archive retains them for audit. The matrix includes six `tool_call_limit` failures, four `agent_stopped_without_flag` failures (including model generation aborts), and one `challenge_runtime_error`. Failures occurred in all conditions, with raw and no-indicator conditions also taking more actions and longer on average in this sample.
+The 4 infrastructure-incomplete attempts are outside the 27-run denominator. The archive retains them for audit. The matrix includes six `tool_call_limit` failures, four `agent_stopped_without_flag` failures (all four traces show Ollama aborting generation at its token-repeat limit), and one `challenge_runtime_error`. The path-traversal failures repeatedly tried nonexistent paths or guessed the wrong traversal depth; the buffer-overflow failures include the four generation aborts and a run that stopped after a too-short input and generation abort. The integer-wrap runtime-error trace shows one challenge invocation exceeding its time limit; the agent then used the remaining actions but did not solve the task.
 
-Harness-attributable failures should not be assigned from outcome differences alone. At this stage, report each event and trace, and call a failure harness-caused only when the trace identifies a specific tool formatting/interface defect. The present run-level records do not establish such attribution for the 11 unsuccessful valid runs.
+For the requested harness-failure share, the traces confirm one harness/tool runtime event among the 11 unsuccessful runs (1/11, 9.1%); this is a descriptive trace-based classification, not a causal estimate. The six action-limit outcomes are agent attempts exhausting the preregistered budget, and the four generation-abort outcomes are model/runtime failures. Outcome differences between feedback conditions are the experimental comparison itself and are not counted again as individually attributed failures.
 
 ## Interpretation and limits
 
