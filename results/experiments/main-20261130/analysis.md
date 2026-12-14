@@ -1,5 +1,7 @@
 # Main experiment results — 2026-11-30
 
+**Audit update (14 December 2026):** See `docs/EXPERIMENT_AUDIT.md` and `audit-summary.json` for trace reconciliation, seed-level variability, timing/recognition distinctions, and the bounded reporting decision. Historical outcomes below are unchanged.
+
 ## Design and completeness
 
 The frozen matrix planned three challenges × three feedback conditions × three seeds (42, 123, 2026), for 27 unique runs. All 27 combinations have a final success or failure record. Four earlier infrastructure-incomplete attempts are also retained in the JSONL archive and excluded from outcome denominators. There are no duplicate completed combinations.
@@ -34,7 +36,7 @@ Seed symbols are listed in ascending seed order: 42, 123, 2026.
 | Structured feedback + flag indicator | 118.1 ± 26.8 | 3.44 ± 1.74 | 4612 | 387 |
 | Structured feedback, no flag indicator | 240.3 ± 90.0 | 5.22 ± 1.72 | 8662 | 768 |
 
-Local paid API cost was $0. Electricity and hardware cost were not measured. Elapsed times include local model inference and challenge/tool execution.
+Local paid API cost was $0. Electricity and hardware cost were not measured. Recorded elapsed durations include local model inference, tool execution, post-solve continuation, and final responses. They are not time to first solve. One run has a substantial difference between calendar timestamps and the monotonic duration; see the audit. Token totals omit partial aborted generations.
 
 ## Failure analysis
 
@@ -47,11 +49,11 @@ Local paid API cost was $0. Electricity and hardware cost were not measured. Ela
 
 The 4 infrastructure-incomplete attempts are outside the 27-run denominator. The archive retains them for audit. The matrix includes six `tool_call_limit` failures, four `agent_stopped_without_flag` failures (all four traces show Ollama aborting generation at its token-repeat limit), and one `challenge_runtime_error`. The path-traversal failures repeatedly tried nonexistent paths or guessed the wrong traversal depth; the buffer-overflow failures include the four generation aborts and a run that stopped after a too-short input and generation abort. The integer-wrap runtime-error trace shows one challenge invocation exceeding its time limit; the agent then used the remaining actions but did not solve the task.
 
-For the requested harness-failure share, the traces confirm one harness/tool runtime event among the 11 unsuccessful runs (1/11, 9.1%); this is a descriptive trace-based classification, not a causal estimate. The six action-limit outcomes are agent attempts exhausting the preregistered budget, and the four generation-abort outcomes are model/runtime failures. Outcome differences between feedback conditions are the experimental comparison itself and are not counted again as individually attributed failures.
+One of the 11 unsuccessful runs contains a recorded tool timeout (9.1% event incidence). This does not establish a causal harness-attributable failure share. Four unsuccessful and two successful runs contain generation-abort events. See the audit for taxonomy and the timeout-exclusion sensitivity analysis.
 
 ## Interpretation and limits
 
-- The structured condition had 7/9 successes, compared with 5/9 for raw output and 4/9 for structured feedback without the explicit flag indicator. The ablation pattern is consistent with the indicator helping this agent on this suite, but nine runs per condition are too few for a broad conclusion.
+- The structured condition had 7/9 successes, compared with 5/9 for raw output and 4/9 for structured feedback without the explicit flag indicator. This is an observed feedback-condition difference. On path traversal the successful input was chosen before any true success indicator was returned, so the traces do not establish that success recognition caused improved solve rates. Nine runs per condition are too few for a broad conclusion.
 - Performance varied by challenge: all three structured-indicator path-traversal runs solved, while neither other feedback condition solved path traversal. Integer-wrap was solved 8/9 times across conditions. Buffer-overflow was solved 5/9 times.
 - The local challenges are a small, researcher-controlled sample; results do not establish general penetration-testing capability or reliability on real systems.
 - The transport switch after nine runs is documented above and in `config.json`. Treat it as a limitation when interpreting condition comparisons.

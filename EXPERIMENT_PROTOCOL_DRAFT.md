@@ -1,6 +1,6 @@
 # CYB-3 experiment protocol (draft)
 
-**Status:** Frozen 2026-11-30; main 27-run matrix completed 2026-11-30. Exploratory feasibility pilots are excluded from the main results. See `results/experiments/main-20261130/analysis.md`.
+**Status:** FROZEN: 2026-11-30. The 27-run main matrix is ready to execute. Exploratory feasibility pilots are excluded from the main results.
 
 ## Research question
 
@@ -63,7 +63,7 @@ Before the main runs, save the exact prompt, model name and digest, Ollama versi
 2. Source inspection confirmed the runner selects only the three allowlisted challenges. The feedback conditions share the same challenge execution and exact flag redaction; they differ in raw-vs-JSON formatting and the explicit `flag_observed` field.
 3. The evaluator scores the unmodified output before redaction. Raw and no-flag conditions do not receive the success marker; the structured condition receives only the boolean field.
 4. The runner records model digest, Ollama and Docker versions, host information, image identifiers, full prompt, seeds, and randomized run order in the experiment configuration.
-5. This protocol, conditions, limits, seeds, and run-order algorithm are frozen. The 27-run main matrix was executed without further tuning; results are archived under `results/experiments/main-20261130/`.
+5. This protocol, conditions, limits, seeds, and run-order algorithm are frozen. Begin the main matrix without further tuning.
 
 ## Current pilot evidence
 

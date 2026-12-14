@@ -55,3 +55,17 @@ As of 2026-11-30, the November 3 first-results checkpoint and November 24 comple
 1. Completed: ran all 27 planned challenge-condition-seed combinations and archived run records, configuration, and traces. Four infrastructure-incomplete attempts are preserved but excluded from the denominator.
 2. In progress: analyze `pass@1`, `pass^3`, `pass@3`, steps, elapsed time, failure categories, and harness-related outcomes. The initial summary is in `results/experiments/main-20261130/analysis.md`.
 3. Remaining before Dec 8: finish the error analysis; prepare the 8–12 page article in Word and PDF, 12–15-slide editable PowerPoint, 15–25 references (majority from the last three years), environment file, and rerun instructions; then check the final package.
+
+
+## December 14 revision after the deadline extension
+
+The student reports that the final deadline is now December 21. The November 30 matrix is retained as an exploratory study following the audit in `docs/EXPERIMENT_AUDIT.md`. The 15–25 reference review is being completed retrospectively: do not claim it guided all original design choices. Its purpose now is to position the work, assess validity and bound the claims. See `docs/LITERATURE_REVIEW.md` for the cited research synthesis.
+
+- December 14–15: complete the literature review and experiment audit; settle the narrow result claim.
+- December 16: finalize offline analysis, tables, and figures; retain historical failures and report sensitivity separately.
+- December 17–18: complete the article, reference list, AI-assistance disclosure, environment record and reproduction instructions.
+- December 19: create the editable presentation.
+- December 20: practise the explanation and check the complete submission package.
+- December 21: submit under the extended deadline; the precise submission time has not been supplied.
+
+No further model runs are required for the current exploratory claim. Any follow-up intended to support stronger claims must use a separately documented protocol and dataset.

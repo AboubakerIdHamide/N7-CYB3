@@ -2,14 +2,14 @@
 
 This is a scientific evaluation project, not a production penetration-testing product. It will study repeated success, tool-harness sensitivity, and cost per solved CTF challenge, following the course brief.
 
-## Current status (2026-11-30)
+## Current status (2026-12-14)
 
 - The frozen 27-run matrix (`main-20261130`) is complete: 16/27 valid runs solved their local challenge. The tracked run records, configuration, and traces are in `results/experiments/main-20261130/`; the analysis is `results/experiments/main-20261130/analysis.md`.
 - Across conditions, structured feedback solved 7/9 runs, raw output solved 5/9, and structured feedback without the explicit flag indicator solved 4/9. Treat this as exploratory evidence from three small local challenges, not a broad claim.
 - Four earlier attempts ended as infrastructure-incomplete and were excluded from the 27-run success denominator. The saved archive keeps those attempts and their traces as well.
 - Nine runs used Ollama's buffered response transport; after its 60-second HTTP failure, the remaining 18 used NDJSON streaming. The transport history is recorded in the config. Model, prompt, generation settings, tools, and evaluation remained fixed. This technical change is a limitation to discuss in the report.
 - The three isolated local challenges, feedback conditions, run order, seeds, and six-action cap are documented in `EXPERIMENT_PROTOCOL_DRAFT.md`. The protocol was frozen before the main matrix.
-- Immediate work: finish error analysis and writing, produce the required article and presentation, then verify the package and reproducibility instructions before the Dec 8 submission.
+- Immediate work: finish error analysis and writing, produce the required article and presentation, then verify the package and reproducibility instructions before the extended Dec 21 submission (extension reported by the student).
 
 Earlier exploratory pilots and model selection are documented in `results/pilots/`.
 
@@ -53,3 +53,13 @@ The main matrix launcher is `python3 scripts/run_experiment.py`; it runs only af
 ## Decisions still open
 
 Next: run the frozen 27-run matrix, then analyze and preserve the results. Avoid paid API calls; the current protocol uses a local model.
+
+## Literature review and experiment audit
+
+The December 14 audit is in `docs/EXPERIMENT_AUDIT.md`; primary-source research is in `docs/LITERATURE_REVIEW.md`. Recompute the archived results without loading a model using:
+
+```sh
+python3 scripts/analyze_experiment.py
+```
+
+This reconciles scores and action counts with traces, verifies the archived protocol digest, and writes `results/experiments/main-20261130/audit-summary.json`. The root protocol is preserved byte for byte from the experiment freeze; read the audit for current status and limitations.
