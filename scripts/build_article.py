@@ -162,7 +162,7 @@ def main():
         bib_authors=ref['authors'].replace(' et al',' and others').replace(', ',' and ')
         bib.append('@misc{cyb3r'+str(ref['id'])+',\n  author = {'+bib_authors+'},\n  title = {'+ref['title']+'},\n  year = {'+ref['year']+'},\n  url = {'+ref['url']+'}\n}')
     (OUT/'references.bib').write_text('\n\n'.join(bib)+'\n')
-    (OUT/f'{STEM}.md').write_text('\n'.join(markdown)+'\n')
+    (OUT/f'{STEM}.md').write_text('\n'.join(markdown).rstrip()+'\n')
     doc.save(OUT/f'{STEM}.docx')
     abstract_words=len(content['abstract'].split());prose_words=sum(len(b.get('p','').split()) for page in content['pages'] for b in page['blocks'])
     if not 150<=abstract_words<=250:raise ValueError(f'Abstract word count {abstract_words} outside required range')

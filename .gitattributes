@@ -1,0 +1,3 @@
+# PDF syntax contains significant byte offsets; never treat it as line-oriented text.
+*.pdf binary
+*.docx binary

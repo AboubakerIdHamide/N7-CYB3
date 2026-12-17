@@ -323,4 +323,3 @@ Les expériences décrites concernent uniquement des conteneurs locaux volontair
 [22] Ollama. Generate a chat message API documentation. 2026. https://docs.ollama.com/api/chat. Consulté le 17 décembre 2026.
 
 [23] Carnegie Mellon University. picoCTF Cybersecurity education. 2026. https://picoctf.org/. Consulté le 17 décembre 2026.
-
