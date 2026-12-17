@@ -63,3 +63,8 @@ python3 scripts/analyze_experiment.py
 ```
 
 This reconciles scores and action counts with traces, verifies the archived protocol digest, and writes `results/experiments/main-20261130/audit-summary.json`. The root protocol is preserved byte for byte from the experiment freeze; read the audit for current status and limitations.
+
+
+## Article and publication assets (2026-12-17)
+
+A complete French article draft for ID HAMIDE ABOUBAKER, Groupe 1 is available in `article/`, in Word and PDF, with eight body pages and one reference page. Seven tables and four figures are generated from the reconciled archive. The draft includes related work, methods, per-seed variability, ablation, failure analysis, limitations and AI-assistance disclosure. Read `article/README.md` for generation commands and review status. The editable presentation and full experimental environment package remain to be completed.

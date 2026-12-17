@@ -1,0 +1,19 @@
+{
+  "source": "results/experiments/main-20261130",
+  "valid_runs": 27,
+  "tables": [
+    "01_conditions.json",
+    "02_aggregate.json",
+    "03_seed_outcomes.json",
+    "04_reliability.json",
+    "05_pair_efficiency.json",
+    "06_failures.json",
+    "07_resources.json"
+  ],
+  "figures": [
+    "fig01_success_by_task.pdf",
+    "fig02_seed_matrix.pdf",
+    "fig03_run_duration.pdf",
+    "fig04_post_solve_actions.pdf"
+  ]
+}

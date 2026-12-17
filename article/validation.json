@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-17",
+  "body_pages": 8,
+  "reference_pages": 1,
+  "abstract_words": 198,
+  "native_word_tables": 7,
+  "figures": 4,
+  "research_references": 20,
+  "other_references": 3,
+  "all_23_references_cited": true,
+  "valid_archived_runs": 27,
+  "successes_reconciled": 16,
+  "author": "ID HAMIDE ABOUBAKER",
+  "visual_review": "All nine rendered pages inspected; changed pages re-inspected after each correction.",
+  "model_or_docker_experiments_launched": false,
+  "pdf_sha256": "45c6d85a2d576fc778378cec3526a5398857ec716b6343429510cdc9090f07df"
+}

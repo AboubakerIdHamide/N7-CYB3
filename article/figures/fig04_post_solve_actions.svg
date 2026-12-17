@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="430" height="235" preserveAspectRatio="xMinYMin meet" viewBox="0 0 430 235" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="430" height="235"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-235)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="15" y="214" style="font-family: Helvetica; font-size: 12px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,428) scale(1,-1)">Actions exécutées après le premier drapeau</text>
+			<text x="17" y="156" style="font-family: Helvetica; font-size: 11px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,312) scale(1,-1)">B</text>
+			<rect x="63" y="151" width="288" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(27%,41%,54%); fill-rule: evenodd;"/>
+			<text x="361" y="155" style="font-family: Helvetica; font-size: 11px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,310) scale(1,-1)">12</text>
+			<text x="17" y="104" style="font-family: Helvetica; font-size: 11px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,208) scale(1,-1)">S+</text>
+			<rect x="63" y="99" width="48" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,49%,45%); fill-rule: evenodd;"/>
+			<text x="121" y="103" style="font-family: Helvetica; font-size: 11px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,206) scale(1,-1)">2</text>
+			<text x="17" y="52" style="font-family: Helvetica; font-size: 11px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,104) scale(1,-1)">S−</text>
+			<rect x="63" y="47" width="288" height="18" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(72%,43%,22%); fill-rule: evenodd;"/>
+			<text x="361" y="51" style="font-family: Helvetica; font-size: 11px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,102) scale(1,-1)">12</text>
+			<text x="15" y="12" style="font-family: Helvetica; font-size: 9px;fill: rgb(14%,21%,27%); stroke:none;" transform="translate(0,24) scale(1,-1)">Totaux sur 9 exécutions par condition. Source lue incluse dans le budget.</text>
+		</g>
+	</g>
+</svg>
