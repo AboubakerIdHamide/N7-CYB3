@@ -53,6 +53,22 @@ def no_split(row):
     row._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
 
 
+def scientific_borders(table):
+    """Use restrained horizontal rules so numeric tables remain easy to scan."""
+    borders=OxmlElement('w:tblBorders')
+    for side in ('top','bottom','left','right','insideH','insideV'):
+        line=OxmlElement('w:'+side)
+        line.set(qn('w:val'),'single' if side in ('top','bottom') else 'nil')
+        line.set(qn('w:sz'),'6');line.set(qn('w:color'),'333333')
+        borders.append(line)
+    table._tbl.tblPr.append(borders)
+    for cell in table.rows[0].cells:
+        cell_borders=OxmlElement('w:tcBorders');bottom=OxmlElement('w:bottom')
+        bottom.set(qn('w:val'),'single');bottom.set(qn('w:sz'),'4')
+        bottom.set(qn('w:color'),'777777');cell_borders.append(bottom)
+        cell._tc.get_or_add_tcPr().append(cell_borders)
+
+
 def set_style(style,size,bold=False):
     style.font.name='Times New Roman';style.font.size=Pt(size);style.font.bold=bold
     style.font.color.rgb=None
@@ -68,13 +84,13 @@ def main():
     content=json.loads((OUT/'content.json').read_text())
     refs=references();doc=Document();sec=doc.sections[0]
     sec.page_width=Mm(210);sec.page_height=Mm(297)
-    sec.top_margin=Mm(17);sec.bottom_margin=Mm(17);sec.left_margin=Mm(18);sec.right_margin=Mm(18)
+    sec.top_margin=Mm(20);sec.bottom_margin=Mm(20);sec.left_margin=Mm(18);sec.right_margin=Mm(18)
     sec.header_distance=Mm(6);sec.footer_distance=Mm(7)
-    normal=doc.styles['Normal'];set_style(normal,10.5)
-    normal.paragraph_format.line_spacing=1.05
+    normal=doc.styles['Normal'];set_style(normal,11)
+    normal.paragraph_format.line_spacing=1.08
     normal.paragraph_format.widow_control=True
     normal.paragraph_format.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY
-    for name,size in [('Title',18),('Subtitle',11),('Heading 1',12),('Heading 2',10.5)]:
+    for name,size in [('Title',18),('Subtitle',11),('Heading 1',12),('Heading 2',11)]:
         set_style(doc.styles[name],size,name.startswith('Heading'))
     doc.styles['Title'].paragraph_format.space_after=Pt(5)
     for border in doc.styles['Title'].element.findall('.//' + qn('w:pBdr')):
@@ -102,8 +118,8 @@ def main():
     for r in p.runs:r.font.size=Pt(9)
     body=doc.add_section(WD_SECTION_START.CONTINUOUS);columns(body,2)
     markdown=['# '+content['title'],'',content['subtitle'],'',content['author']+' — '+content['affiliation'],'','## Résumé','',content['abstract'],'','**Mots-clés :** '+content['keywords'],'']
-    for page_index,page in enumerate(content['pages']):
-        if page_index:doc.add_page_break()
+    for page in content['pages']:
+        # Sections flow continuously; only references begin on a separate page.
         for block in page['blocks']:
             if 'h' in block:
                 doc.add_paragraph(block['h'],'Heading 1');markdown+=['## '+block['h'],'']
@@ -120,24 +136,37 @@ def main():
                 table.autofit=False
                 # Word's default grid spans a full page even inside two columns.
                 # Set both the grid and cell widths to the actual column width.
-                widths=[80 / len(obj['headers'])] * len(obj['headers'])
-                if name=='03_seed_outcomes':widths=[27,17,12,12,12]
+                widths={
+                    '01_conditions':[12,40,28],
+                    '03_seed_outcomes':[27,17,12,12,12],
+                    '02_aggregate':[9,13,20,22,16],
+                    '04_reliability':[10,19,20,31],
+                    '05_pair_efficiency':[22,10,28,20],
+                    '06_failures':[30,10,40],
+                    '07_resources':[9,14,11,16,15,15],
+                }[name]
                 for column,width in zip(table.columns,widths):column.width=Mm(width)
                 table._tbl.tblPr.find(qn('w:tblW')).set(qn('w:w'),str(round(80/25.4*1440)))
                 table._tbl.tblPr.find(qn('w:tblW')).set(qn('w:type'),'dxa')
                 headers=list(obj['headers'])
                 if name=='02_aggregate':headers[2]='Taux (%)\nmoy. ± ET'
+                headers=[{'Cond.':'C.','Nombre':'n'}.get(header,header) for header in headers]
+                if name=='07_resources':headers[2]='Act.'
                 for cell,header in zip(table.rows[0].cells,headers):cell.text=header
                 for row in obj['rows']:
                     values=list(row)
-                    if name=='04_reliability':values[-1]=values[-1].replace('/','\n')
+                    if name=='04_reliability':values[-1]=values[-1].replace('/',' / ')
                     for cell,value in zip(table.add_row().cells,values):cell.text=str(value)
+                scientific_borders(table)
                 for i,row in enumerate(table.rows):
                     no_split(row)
-                    for cell,width in zip(row.cells,widths):
+                    for column_index,(cell,width) in enumerate(zip(row.cells,widths)):
                         cell.width=Mm(width)
                         for p in cell.paragraphs:
                             p.style=doc.styles['Table Text'];p.paragraph_format.space_after=Pt(2);p.paragraph_format.space_before=Pt(2)
+                            p.paragraph_format.alignment=WD_ALIGN_PARAGRAPH.LEFT
+                            if i and ((name in ('02_aggregate','07_resources') and column_index>0) or (name=='05_pair_efficiency' and column_index>1)):
+                                p.paragraph_format.alignment=WD_ALIGN_PARAGRAPH.RIGHT
                             p.paragraph_format.keep_with_next=i < len(table.rows)-1
                             for r in p.runs:r.font.size=Pt(8);r.bold=i==0
                 p=doc.add_paragraph(obj['note'],'Caption');p.paragraph_format.space_after=Pt(5)
@@ -163,6 +192,8 @@ def main():
         bib.append('@misc{cyb3r'+str(ref['id'])+',\n  author = {'+bib_authors+'},\n  title = {'+ref['title']+'},\n  year = {'+ref['year']+'},\n  url = {'+ref['url']+'}\n}')
     (OUT/'references.bib').write_text('\n\n'.join(bib)+'\n')
     (OUT/f'{STEM}.md').write_text('\n'.join(markdown).rstrip()+'\n')
+    # A continuous closing section balances the final reference-page columns.
+    end=doc.add_section(WD_SECTION_START.CONTINUOUS);columns(end,1)
     doc.save(OUT/f'{STEM}.docx')
     abstract_words=len(content['abstract'].split());prose_words=sum(len(b.get('p','').split()) for page in content['pages'] for b in page['blocks'])
     if not 150<=abstract_words<=250:raise ValueError(f'Abstract word count {abstract_words} outside required range')

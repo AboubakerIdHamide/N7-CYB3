@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "body_pages": 8,
   "reference_pages": 1,
   "abstract_words": 198,
@@ -11,7 +11,32 @@
   "valid_archived_runs": 27,
   "successes_reconciled": 16,
   "author": "ID HAMIDE ABOUBAKER",
-  "visual_review": "All nine rendered pages inspected; changed pages re-inspected after each correction.",
+  "visual_review": "All nine pages inspected after continuous layout; changed pages re-inspected after final table and bibliography corrections.",
   "model_or_docker_experiments_launched": false,
-  "pdf_sha256": "45c6d85a2d576fc778378cec3526a5398857ec716b6343429510cdc9090f07df"
+  "pdf_sha256": "14e36cffcb080e5e6870ca17912f564c37ae4fe33a7b42c29a82ad238679b46a",
+  "body_prose_words": 4420,
+  "continuous_main_sections": true,
+  "explicit_page_breaks": 1,
+  "related_work_starts_on_first_page": true,
+  "native_table_values_match_source": true,
+  "matched_comparisons_both_a_only_b_only_neither": {
+    "structured_feedback_v1 vs raw_output_v1": [
+      4,
+      3,
+      1,
+      1
+    ],
+    "structured_feedback_v1 vs structured_no_flag_v1": [
+      3,
+      4,
+      1,
+      1
+    ],
+    "raw_output_v1 vs structured_no_flag_v1": [
+      4,
+      1,
+      0,
+      4
+    ]
+  }
 }

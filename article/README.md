@@ -1,6 +1,6 @@
 # Article CYB-3
 
-Première version complète du 17 décembre 2026, rédigée en français pour ID HAMIDE ABOUBAKER, Groupe 1. Le PDF comporte huit pages de corps en deux colonnes et une page de références. Cette version doit être relue par l’auteur avant soumission.
+Première version complète du 17 décembre 2026, mise en page révisée le 18 décembre, rédigée en français pour ID HAMIDE ABOUBAKER, Groupe 1. Le PDF comporte huit pages de corps en deux colonnes et une page de références. Les sections principales s’enchaînent désormais sans sauts de page forcés ; les travaux connexes commencent sur la première page. Les tableaux utilisent des règles horizontales et les colonnes des références sont équilibrées. Les comparaisons appariées ont été vérifiées à partir des 27 résultats. Cette version doit être relue par l’auteur avant soumission.
 
 ## Contenu
 

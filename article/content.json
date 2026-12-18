@@ -176,10 +176,25 @@
           "p": "La différence la plus forte concerne le défi de chemin : S+ réussit les trois graines, B et S− aucune. Les sorties visibles avant la résolution contiennent uniquement des indicateurs faux dans S+. Le signal vrai apparaît après l’entrée gagnante ; il ne peut donc expliquer à lui seul la sélection antérieure de cette entrée. L’historique enrichi par les signaux faux peut influencer les décisions, mais cette matrice n’identifie pas une médiation causale."
         },
         {
-          "h2": "5.2 Réussite répétée"
+          "h2": "5.2 Comparaisons appariées"
+        },
+        {
+          "p": "La comparaison peut être précisée en conservant les neuf couples défi/graine, au lieu de considérer les scores agrégés seuls. Entre S+ et B, quatre couples réussissent dans les deux conditions et un échoue dans les deux. Trois réussissent uniquement avec S+, tandis qu’un réussit uniquement avec B. Le solde est donc de deux réussites sur neuf, soit 22,2 points de pourcentage. Ces désaccords correspondent à des tâches identifiées : trois cas de chemin favorisent S+, et un cas de débordement favorise B. Le signal de succès n’apporte donc pas un avantage uniforme sur chaque couple."
+        },
+        {
+          "p": "Entre S+ et S−, trois couples réussissent ensemble, quatre réussissent uniquement avec S+, un uniquement avec S− et un échoue dans les deux. Le solde est de trois sur neuf, soit 33,3 points. L’un des quatre cas favorables à S+ est le couple entier/2026, où S− subit un timeout. Enfin, B et S− partagent quatre succès et quatre échecs ; seul ce même couple entier/2026 les distingue. L’écart B/S− d’un succès ne suffit donc pas à établir un bénéfice de la présentation brute par rapport à la structure sans signal."
+        },
+        {
+          "p": "Ces décomptes exploitent l’appariement prévu par le protocole ; ils ne créent pas neuf nouvelles tâches indépendantes. Ils montrent pourquoi il faut présenter ensemble le score global, la tâche concernée et les incidents. Une conclusion sur la qualité du retour ne peut pas être tirée d’un classement qui ignorerait la concentration des désaccords sur le défi de chemin ou traiterait le timeout comme une erreur de choix initial du modèle."
+        },
+        {
+          "h2": "5.3 Réussite répétée"
         },
         {
           "table": "04_reliability"
+        },
+        {
+          "p": "Un exemple clarifie la différence entre les mesures. Pour S+, le débordement compte un succès sur trois, l’entier trois sur trois et le chemin trois sur trois : le total est bien 7/9. Les trois défis ont au moins un succès, donc pass@3 observé vaut 3/3 ; seuls deux réussissent dans tous les essais, donc pass^3 observé vaut 2/3. Calculer simplement le cube de 7/9 ne donnerait pas l’estimateur retenu : celui-ci est calculé à l’intérieur de chaque défi avant l’agrégation. Ces trois chiffres décrivent des aspects distincts du même tableau de résultats."
         },
         {
           "p": "S+ résout deux défis dans les trois essais : entier et chemin. B n’en résout qu’un de cette manière : entier. S− n’en résout aucun trois fois, mais résout au moins une fois le débordement et l’entier. Le fait d’atteindre au moins un succès sur chaque défi, observé pour S+, est donc distinct de la constance sur ces mêmes défis. Le débordement reste instable."
@@ -275,6 +290,9 @@
         },
         {
           "p": "Le dépôt contient le code des défis, les images identifiées, la configuration, le protocole historique, 31 traces d’actions et 31 enregistrements, dont 27 complets. L’analyse hors ligne rapproche chaque score et nombre d’actions de sa trace et vérifie le hash du protocole. Les tableaux et figures sont générés à partir de cette archive, sans exécuter de modèle. La commande de collecte est scripts/run_experiment.py, avec un identifiant neuf pour une nouvelle matrice ; elle nécessite Ollama, le modèle et les trois images déjà construits."
+        },
+        {
+          "p": "Deux niveaux de vérification doivent être distingués. La reconstruction des tableaux à partir des traces est une analyse déterministe des observations déjà obtenues. Une nouvelle collecte, elle, interroge à nouveau le modèle et recrée des interactions, avec une variabilité possible même si les graines sont conservées. Le contrôle hors ligne vérifie l’unicité des combinaisons, le nombre d’actions et la cohérence du score avec les événements sauvegardés. Il ne démontre pas qu’une future exécution reproduira mot pour mot une trajectoire. Les échecs et tentatives incomplètes sont conservés pour rendre cette différence vérifiable."
         },
         {
           "p": "La journalisation ne conserve pas tous les messages bruts intermédiaires du fournisseur ni les sorties originales non expurgées du conteneur. Elle permet un audit des actions et du score enregistré, mais pas un rejeu intégral de chaque réponse. Les images de base utilisent des étiquettes modifiables ; un nouveau build peut changer leurs digests. Le nom du modèle seul ne suffit pas à garantir une identité de l’environnement."
