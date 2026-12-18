@@ -32,3 +32,6 @@ challenges/buffer_overflow_0/flag.txt
 .idea/
 .vscode/
 .DS_Store
+
+# Generated classroom submission archives and their verification records
+deliverables/

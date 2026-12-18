@@ -1,5 +1,7 @@
 # CYB-3 research plan — draft
 
+**Current work order (2026-12-18):** code package first, then guided understanding, then PowerPoint. See the December 18 section at the end. Earlier dated sections below preserve the project history.
+
 **Status (2026-11-30):** the frozen 27-run matrix is complete. It produced 16 successful solves among 27 valid runs. The analysis and full archived evidence are in `results/experiments/main-20261130/`. The local model is `qwen3.5:4b`; exploratory pilots remain separate from the main results.
 
 ## 1. Teacher's topic and research question
@@ -69,3 +71,18 @@ The student reports that the final deadline is now December 21. The November 30 
 - December 21: submit under the extended deadline; the precise submission time has not been supplied.
 
 No further model runs are required for the current exploratory claim. Any follow-up intended to support stronger claims must use a separately documented protocol and dataset.
+
+## December 18 work order and learning approach
+
+The user wants to understand the project before building the PowerPoint. The JALON 4 conversation was reviewed for its learning pattern: concrete data examples, short explanations tied to actual code, diagrams when useful, and correction of unsupported causal interpretations. That chat concerns the separate ECG project, not CYB3 evidence.
+
+Complete the code/environment package now. Then work through the following topics one at a time before preparing the presentation:
+
+1. The teacher's question and our narrower feedback-comparison question; distinguish teacher requirements from our implementation choices.
+2. One local challenge: input, intended behavior, vulnerability, fake flag and independently verified success.
+3. One archived agent trajectory: what the model requests, what Python executes, and what is returned at every step.
+4. B, S+ and S− feedback for the same underlying event; explain redaction and information differences.
+5. Build the 27-run design and compute success rate, observed all-three success, variation, and recorded resources from real rows.
+6. Explain failures and limitations, including the timeout, generation aborts, transport change and small calibrated task suite.
+
+For each topic: give a short plain-language explanation, inspect one concrete example from this repository, ask the student to explain it in their own words, then correct the specific gap. Avoid introducing many new terms at once. Build the slides only after the student can explain the question, one end-to-end run, the comparison and the main results. Personal explanation notes should reflect actual points of difficulty rather than a prewritten script to memorize.

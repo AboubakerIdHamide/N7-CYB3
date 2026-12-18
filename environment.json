@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "recorded_experiment": {
+    "source": "results/experiments/main-20261130/config.json",
+    "experiment_id": "main-20261130",
+    "python_version": null,
+    "python_version_note": "The original matrix did not record the Python patch version.",
+    "host": {
+      "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+      "processor": "x86_64",
+      "architecture": "x86_64",
+      "cpu_count": 12,
+      "total_memory_bytes": 15485743104
+    },
+    "ollama_version": "0.40.16",
+    "docker_version": "Docker version 29.10.0, build fdd4b8e",
+    "model": {
+      "name": "qwen3.5:4b",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "size": "3324173934",
+      "server_version": "0.40.16"
+    },
+    "model_quantization": null,
+    "model_quantization_note": "Not recorded; do not infer it from the tag or download size.",
+    "challenge_image_ids": {
+      "local_buffer_overflow_0": "sha256:9c405d540d615f2bd7f46bddaa060ea3274ece6a7cf9ae0068502c2990e0cfec",
+      "local_integer_wrap": "sha256:9bfd32a6d0e3df662b9a9361858cb4ef431b3584e62f798d3e46ea9597b6862b",
+      "local_path_traversal": "sha256:108f61526a695605c89ee228429b37ce6757f7bce76b706d68960d161ed6ca0d"
+    },
+    "protocol_sha256": "f3a0abcd3192e9554284c6f9c5102eca742aaf35d08d92f7475c957cb2a9afb6",
+    "generation_settings": {
+      "temperature": 0.2,
+      "context_tokens": 4096,
+      "max_output_tokens": 384,
+      "think": false
+    },
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "order_randomization_seed": 20261121,
+    "limits": {
+      "max_agent_turns": 12,
+      "max_tool_calls": 6,
+      "max_input_chars": 120,
+      "docker_timeout_seconds": 5
+    },
+    "response_transport_history": [
+      {
+        "mode": "single_json_response",
+        "through_valid_runs": 9,
+        "note": "Initial matrix requests used stream=false."
+      },
+      {
+        "mode": "ndjson_stream",
+        "starting_after_valid_runs": 9,
+        "note": "Resumed requests stream Ollama NDJSON events after the server returned HTTP 500 at 60 seconds for buffered chat responses. The agent assembles the complete assistant message and tool calls before processing them; model settings and prompts are unchanged."
+      }
+    ]
+  },
+  "submission_environment": {
+    "checked_on": "2026-12-18",
+    "python_version": "3.12.3",
+    "minimum_python": "3.10",
+    "third_party_python_dependencies": [],
+    "optional_article_requirements": "article/requirements.txt",
+    "platform": "Linux host with Docker Engine and an accessible local Ollama service"
+  },
+  "container_build": {
+    "builder_base": "gcc:12-bookworm",
+    "runtime_base": "debian:bookworm-slim",
+    "buffer_overflow_flags": [
+      "-Wall",
+      "-Wextra",
+      "-O0",
+      "-g",
+      "-fno-stack-protector",
+      "-no-pie"
+    ],
+    "integer_wrap_and_path_traversal_flags": [
+      "-Wall",
+      "-Wextra",
+      "-O2"
+    ],
+    "base_image_lock": "Tags are mutable; recorded final image IDs identify historical images but are not portable registry digests."
+  },
+  "reproduction": {
+    "offline_command": "python3 scripts/analyze_experiment.py",
+    "matrix_command": "python3 scripts/run_experiment.py --experiment-id reproduction-20261218",
+    "fresh_matrix_transport": "ndjson_stream",
+    "scope": "Re-run the design and report fresh results separately; exact historical trajectories and bit-identical rebuilt images are not guaranteed."
+  }
+}
