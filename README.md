@@ -4,21 +4,21 @@
 
 This research project compares three forms of tool feedback for one fixed local language-model agent on three isolated teaching challenges. It measures actual solves, repeated success, actions, recorded elapsed duration and failure events. It does not train a model.
 
-## Current progress — 18 December 2026
+## Article and archived results
 
 The November 30 matrix is complete: **27 valid runs, 16 successes**, with four earlier infrastructure-incomplete attempts preserved separately. Raw feedback scored **5/9**, structured feedback with a success indicator **7/9**, and structured feedback without that indicator **4/9**. These are exploratory observations on three calibrated local tasks. The article discusses the small sample, partial source visibility, timeouts, generation aborts, flag redaction and response-transport change.
 
-The French article draft is in `article/`, in Word/PDF, with eight body pages and one reference page, seven tables and four figures. The code package now includes environment records and reproduction instructions. Next: understand and explain the experiment, then build the 12–15-slide presentation. The student reports a submission extension to December 21.
+The French article is available in [PDF](article/SDIA2026_CYB3_Groupe1_article.pdf) and [Word](article/SDIA2026_CYB3_Groupe1_article.docx). Section 7.3 links back to this repository. The presentation is submitted separately as an editable PowerPoint.
 
-## Inspect the saved results first — no model or Docker needed
+## Verify the archived results offline
 
-From the project root, with Python 3.10 or later:
+From the project root, run the following command with Python 3.10 or later. It uses the standard library and reads the checked-in records without starting a model or container.
 
 ```sh
 python3 scripts/analyze_experiment.py
 ```
 
-This checks the 27 completed combinations against their archived traces and the protocol digest, then writes `results/experiments/main-20261130/audit-summary.json`. The original run log and traces are unchanged. The expected historical result is 27 completed runs, four incomplete attempts and success counts 5/9, 7/9, 4/9 for B, S+, S−.
+The audit checks that each planned combination has one completed record, reconciles the records with their traces, and verifies the frozen protocol digest. It regenerates [audit-summary.json](results/experiments/main-20261130/audit-summary.json). Expect **27 completed runs**, **4 incomplete attempts**, and success counts of **5/9 (B)**, **7/9 (S+)**, and **4/9 (S−)**. This reproduces the reported counts from the archived evidence.
 
 - `results/experiments/main-20261130/analysis.md`: main results.
 - `docs/EXPERIMENT_AUDIT.md`: interpretation, accounting and limitations.
@@ -127,7 +127,11 @@ python3 scripts/build_article.py
 
 See `article/README.md` for Word/PDF rendering and layout checks. These commands do not run Ollama or Docker. The delivered PDF was exported from the same Word file using the bundled LibreOffice renderer.
 
-## Submission archive
+## Submission
+
+The repository URL can be submitted as the code deliverable. The article in Word and PDF and the editable PowerPoint are separate Classroom attachments.
+
+### Optional code archive
 
 The code archive is named `SDIA2026_CYB3_Groupe1_code.zip`. To regenerate it from the current **committed** tree:
 

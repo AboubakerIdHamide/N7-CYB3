@@ -289,7 +289,8 @@
           "h2": "7.3 Archive et relance"
         },
         {
-          "p": "Le dépôt contient le code des défis, les images identifiées, la configuration, le protocole historique, 31 traces d’actions et 31 enregistrements, dont 27 complets. L’analyse hors ligne rapproche chaque score et nombre d’actions de sa trace et vérifie le hash du protocole. Les tableaux et figures sont générés à partir de cette archive, sans exécuter de modèle. La commande de collecte est scripts/run_experiment.py, avec un identifiant neuf pour une nouvelle matrice ; elle nécessite Ollama, le modèle et les trois images déjà construits."
+          "link": {"label": "Le dépôt GitHub", "url": "https://github.com/AboubakerIdHamide/N7-CYB3"},
+          "p": "Le dépôt GitHub contient le code des défis, les images identifiées, la configuration, le protocole historique, 31 traces d’actions et 31 enregistrements, dont 27 complets. L’analyse hors ligne rapproche chaque score et nombre d’actions de sa trace et vérifie le hash du protocole. Les tableaux et figures sont générés à partir de cette archive, sans exécuter de modèle. La commande de collecte est scripts/run_experiment.py, avec un identifiant neuf pour une nouvelle matrice ; elle nécessite Ollama, le modèle et les trois images déjà construits."
         },
         {
           "p": "Deux niveaux de vérification doivent être distingués. La reconstruction des tableaux à partir des traces est une analyse déterministe des observations déjà obtenues. Une nouvelle collecte, elle, interroge à nouveau le modèle et recrée des interactions, avec une variabilité possible même si les graines sont conservées. Le contrôle hors ligne vérifie l’unicité des combinaisons, le nombre d’actions et la cohérence du score avec les événements sauvegardés. Il ne démontre pas qu’une future exécution reproduira mot pour mot une trajectoire. Les échecs et tentatives incomplètes sont conservés pour rendre cette différence vérifiable."

@@ -11,6 +11,7 @@ from docx import Document
 from docx.shared import Mm, Pt
 from docx.enum.section import WD_SECTION_START
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -18,6 +19,19 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'article'
 STEM='SDIA2026_CYB3_Groupe1_article'
 TABLE_NUMBERS={'01_conditions':1,'03_seed_outcomes':2,'02_aggregate':3,'04_reliability':4,'06_failures':5,'05_pair_efficiency':6,'07_resources':7}
+
+
+def add_link(paragraph, label, url):
+    """Append an external hyperlink that survives Word and PDF export."""
+    relationship_id = paragraph.part.relate_to(
+        url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True
+    )
+    hyperlink = OxmlElement('w:hyperlink')
+    hyperlink.set(qn('r:id'), relationship_id)
+    run = paragraph.add_run(label)
+    run.underline = True
+    hyperlink.append(run._element)
+    paragraph._element.append(hyperlink)
 
 
 def references():
@@ -127,7 +141,18 @@ def main():
                 doc.add_paragraph(block['h2'],'Heading 2');markdown+=['### '+block['h2'],'']
             elif 'p' in block:
                 text=block['p'].replace('Le tableau 2 distingue','Le tableau 3 distingue')
-                doc.add_paragraph(text);markdown += [text,'']
+                if 'link' in block:
+                    label = block['link']['label']
+                    url = block['link']['url']
+                    if not text.startswith(label):
+                        raise ValueError(f'Paragraph must start with link label {label!r}')
+                    paragraph = doc.add_paragraph()
+                    add_link(paragraph, label, url)
+                    paragraph.add_run(text[len(label):])
+                    markdown += [f'[{label}]({url}){text[len(label):]}', '']
+                else:
+                    doc.add_paragraph(text)
+                    markdown += [text, '']
             elif 'table' in block:
                 name=block['table'];obj=json.loads((OUT/'tables'/f'{name}.json').read_text())
                 title=re.sub(r'Tableau \d+',f'Tableau {TABLE_NUMBERS[name]}',obj['title'])

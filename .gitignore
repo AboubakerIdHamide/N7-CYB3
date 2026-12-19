@@ -1,6 +1,11 @@
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 *.egg-info/
@@ -32,6 +37,12 @@ challenges/buffer_overflow_0/flag.txt
 .idea/
 .vscode/
 .DS_Store
+Thumbs.db
+*~
+~$*
 
 # Generated classroom submission archives and their verification records
 deliverables/
+
+# Local slide drafts and superseded exports
+/presentation/

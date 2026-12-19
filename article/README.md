@@ -39,4 +39,4 @@ Versions de production du document : Python 3.12.14, python-docx 1.2.0 et Report
 - Analyse des erreurs, incident de timeout, abandons de génération, durée totale distincte de la résolution, limites et menaces à la validité.
 - Conclusion, déclaration d’assistance IA et références homogènes avec source BibTeX.
 
-La présentation PowerPoint reste à préparer après la phase de compréhension. Le fichier `environment.json`, `.python-version` et les instructions de relance sont désormais disponibles à la racine du dépôt. La documentation décrit les limites de reconstruction des images et du moteur de modèle ; le rendu du document n’est pas une nouvelle reproduction de l’expérience.
+La section 7.3 de l’article contient un lien cliquable vers le dépôt GitHub. Le README à la racine décrit comment vérifier les résultats archivés hors ligne. Le PowerPoint final constitue un fichier de remise séparé.
